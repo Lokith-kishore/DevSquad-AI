@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  devsquad:
+    build: .
+    container_name: devsquad-ai
+    ports:
+      - "5001:5001"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL:-qwen/qwen3.8-27b}
+      - FLASK_PORT=5001
+      - FLASK_DEBUG=false
+      - MAX_DEBUG_CYCLES=3
+      - USE_DOCKER=false          # set true to nest Docker runs
+      - WORKSPACE_DIR=workspace
+      - DATABASE_PATH=database/devsquad.db
+    volumes:
+      - devsquad_workspace:/app/workspace
+      - devsquad_db:/app/database
+    restart: unless-stopped
+    # Allow Docker-in-Docker if USE_DOCKER=true
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  devsquad_workspace:
+  devsquad_db:

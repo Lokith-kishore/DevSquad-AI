@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevSquad AI — Multi-Agent Development Ecosystem</title>
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">DS</div>
+    <div class="logo-text">DevSquad <span>AI</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-sec="projects">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm16 0H5v10h14V7z"/></svg>Projects
+    </a>
+    <a href="#" class="nav-item" data-sec="agents">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 014 4 4 4 0 01-4 4 4 4 0 01-4-4 4 4 0 014-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4z"/></svg>Agents
+    </a>
+    <a href="#" class="nav-item" data-sec="requirements">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>Requirements
+    </a>
+    <a href="#" class="nav-item" data-sec="design">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9zm1 14h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>Design
+    </a>
+    <a href="#" class="nav-item" data-sec="development">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>Development
+    </a>
+    <a href="#" class="nav-item" data-sec="testing">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Testing
+    </a>
+    <a href="#" class="nav-item" data-sec="debugging">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 5.5l-1.4-1.4-13 13 1.4 1.4 13-13zM5 5.5A1.5 1.5 0 003.5 7 1.5 1.5 0 005 8.5 1.5 1.5 0 006.5 7 1.5 1.5 0 005 5.5zm14 11A1.5 1.5 0 0017.5 18a1.5 1.5 0 001.5 1.5A1.5 1.5 0 0020.5 18 1.5 1.5 0 0019 16.5z"/></svg>Debugging
+    </a>
+    <a href="#" class="nav-item" data-sec="documentation">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V4a2 2 0 00-2-2zm0 18H6V4h2v8l2.5-1.5L13 12V4h5v16z"/></svg>Documentation
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="health-indicator">
+      <span class="dot" id="apiDot"></span>
+      <span id="apiLabel">Checking…</span>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn-icon" id="menuBtn">☰</button>
+      <h1 class="topbar-title" id="pageTitle">Projects</h1>
+    </div>
+    <div class="topbar-right">
+      <div id="projectBar" style="display:none;align-items:center;gap:10px">
+        <span id="currentProjectName" style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+        <span class="status-badge status-created" id="projectStatusBadge">-</span>
+        <span id="wfStatusLabel" style="font-size:11px;color:var(--text-muted)"></span>
+        <button class="btn btn-secondary btn-sm" id="chatToggleBtn" title="Open Project Assistant Chatbot">💬 Assistant</button>
+        <button class="btn btn-danger btn-sm" id="deleteActiveBtn" title="Delete current project">🗑️ Delete</button>
+      </div>
+      <button class="btn btn-primary" id="newBtn">+ New Project</button>
+    </div>
+  </header>
+
+  <!-- PROJECTS -->
+  <section class="section active" id="sec-projects">
+    <div class="section-header">
+      <h2>Software Projects</h2>
+      <p>Create a project and DevSquad AI automates the full SDLC.</p>
+    </div>
+
+    <div class="card" id="createCard" style="display:none;max-width:700px">
+      <h3 style="margin-bottom:20px">🚀 New Project</h3>
+      <div class="form-group">
+        <label>Project Name</label>
+        <input type="text" id="inpName" class="form-input" placeholder="e.g. Task Management App">
+      </div>
+      <div class="form-group">
+        <label>Description <small style="color:var(--text-muted)">(be specific — better description = better code)</small></label>
+        <textarea id="inpDesc" class="form-input" rows="6"
+          placeholder="Example: Build a task management web app with Flask and SQLite. Users can create, read, update and delete tasks. Each task has a title, description, priority (high/medium/low), status (todo/in-progress/done) and due date. Include a REST API and a simple HTML frontend."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Language / Framework</label>
+        <select id="inpLang" class="form-input">
+          <option value="python">Python + Flask</option>
+          <option value="fastapi">Python + FastAPI</option>
+          <option value="javascript">JavaScript + Node.js</option>
+          <option value="python-django">Python + Django</option>
+        </select>
+      </div>
+      <div id="createError" style="display:none;color:var(--danger);font-size:13px;margin-bottom:12px;padding:8px 12px;background:rgba(248,81,73,0.1);border-radius:4px"></div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="createBtn">🤖 Start SDLC Workflow</button>
+      </div>
+    </div>
+
+    <div class="projects-grid" id="projectsList">
+      <div class="empty-state">
+        <div class="empty-icon">🤖</div>
+        <h3>No projects yet</h3>
+        <p>Click <strong>+ New Project</strong> to get started.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENTS -->
+  <section class="section" id="sec-agents">
+    <div class="section-header"><h2>Agent Monitoring</h2></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+      <div class="card" style="flex:1;min-width:220px">
+        <h3>📊 Project Status</h3>
+        <div id="summaryPanel"><div class="empty-state-inline">Select a project first.</div></div>
+      </div>
+      <div class="card" style="flex:2;min-width:280px">
+        <h3>🗺️ Workflow Progress</h3>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0">
+          <span class="wf-step" id="wfs-requirements">📋 Requirements</span>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+          <span class="wf-step" id="wfs-design">🏗️ Design</span>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+          <span class="wf-step" id="wfs-development">💻 Code</span>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+          <span class="wf-step" id="wfs-testing">🧪 Tests</span>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+          <span class="wf-step" id="wfs-documentation">📚 Docs</span>
+        </div>
+      </div>
+    </div>
+    <div class="agents-grid" id="agentsGrid"></div>
+    <div class="card" style="margin-top:16px">
+      <h3>📋 Activity Log</h3>
+      <div class="log-container" id="logContainer">
+        <div class="log-empty">Start a project to see agent activity…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS -->
+  <section class="section" id="sec-requirements">
+    <div class="section-header"><h2>Requirements Workspace</h2></div>
+    <div class="checkpoint-banner" id="reqBanner" style="display:none">
+      <div class="checkpoint-banner-icon">📋</div>
+      <div class="checkpoint-banner-text" style="flex:1">
+        <h4>Requirements ready — please review and approve</h4>
+        <p>Read the SRS below. Approve to continue to architecture design.</p>
+      </div>
+      <button class="btn btn-success" id="approveReqBtn">✅ Approve &amp; Continue</button>
+      <button class="btn btn-danger" id="rejectReqBtn" style="margin-left:8px">❌ Reject</button>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div class="card flex-1">
+        <h3>📄 SRS Document</h3>
+        <div id="srsContent" class="markdown-content"><div class="empty-state-inline">SRS will appear after requirements analysis…</div></div>
+      </div>
+      <div class="card" style="width:280px;flex-shrink:0">
+        <h3>Summary</h3>
+        <div id="reqSummary"><div class="empty-state-inline">No data yet.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGN -->
+  <section class="section" id="sec-design">
+    <div class="section-header"><h2>Architecture Design</h2></div>
+    <div class="checkpoint-banner" id="designBanner" style="display:none">
+      <div class="checkpoint-banner-icon">🏗️</div>
+      <div class="checkpoint-banner-text" style="flex:1">
+        <h4>Architecture ready — please review and approve</h4>
+        <p>Review diagrams and API list. Approve to start code generation.</p>
+      </div>
+      <button class="btn btn-success" id="approveDesignBtn">✅ Approve &amp; Continue</button>
+      <button class="btn btn-danger" id="rejectDesignBtn" style="margin-left:8px">❌ Reject</button>
+    </div>
+    <div class="tab-bar" id="designTabs">
+      <button class="tab active" data-target="tab-arch">Architecture</button>
+      <button class="tab" data-target="tab-db">Database ER</button>
+      <button class="tab" data-target="tab-seq">Sequence</button>
+      <button class="tab" data-target="tab-api">API Endpoints</button>
+    </div>
+    <div class="card">
+      <div id="tab-arch" class="tab-content active"><div id="archDiagram" class="mermaid-container"><div class="empty-state-inline">Architecture diagram will appear here…</div></div></div>
+      <div id="tab-db"   class="tab-content"><div id="dbDiagram" class="mermaid-container"><div class="empty-state-inline">ER diagram will appear here…</div></div></div>
+      <div id="tab-seq"  class="tab-content"><div id="seqDiagram" class="mermaid-container"><div class="empty-state-inline">Sequence diagram will appear here…</div></div></div>
+      <div id="tab-api"  class="tab-content"><div id="apiEndpoints" class="api-list"><div class="empty-state-inline">API endpoints will appear here…</div></div></div>
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT -->
+  <section class="section" id="sec-development">
+    <div class="section-header"><h2>Development Workspace</h2></div>
+    <div class="dev-layout">
+      <div class="file-explorer card">
+        <h3>📁 Files</h3>
+        <div id="fileTree"><div class="empty-state-inline">Files appear after code generation.</div></div>
+      </div>
+      <div class="editor-area card">
+        <div class="editor-tabs">
+          <span class="editor-tab active" id="currentFileTab">No file selected</span>
+        </div>
+        <div id="monacoEditor" style="height:580px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTING -->
+  <section class="section" id="sec-testing">
+    <div class="section-header section-header-row">
+      <h2>Testing Dashboard</h2>
+      <div class="testing-actions">
+        <button class="btn btn-primary btn-sm" id="rerunTestsBtn">🔄 Re-run Tests</button>
+        <button class="btn btn-secondary btn-sm" id="regenTestsBtn">🧪 Regenerate &amp; Run</button>
+        <button class="btn btn-success btn-sm" id="autoFixBtn">🛠️ Auto-Fix &amp; Retest</button>
+      </div>
+    </div>
+    <div class="metrics-row">
+      <div class="metric-card"><div class="metric-value" id="totalTests">-</div><div class="metric-label">Total</div></div>
+      <div class="metric-card success"><div class="metric-value" id="passedTests">-</div><div class="metric-label">Passed</div></div>
+      <div class="metric-card danger"><div class="metric-value" id="failedTests">-</div><div class="metric-label">Failed</div></div>
+      <div class="metric-card warning"><div class="metric-value" id="errorTests">-</div><div class="metric-label">Errors</div></div>
+      <div class="metric-card info"><div class="metric-value" id="passRate">-</div><div class="metric-label">Pass Rate</div></div>
+    </div>
+    <div class="card"><h3>Test Output</h3><div class="code-block" id="testOutput">Run a project to see test output…</div></div>
+    <div class="card" style="margin-top:16px">
+      <h3>Test Report</h3>
+      <iframe id="testFrame" src="about:blank" style="width:100%;height:380px;border:none;border-radius:6px;background:#0d1117"></iframe>
+    </div>
+  </section>
+
+  <!-- DEBUGGING -->
+  <section class="section" id="sec-debugging">
+    <div class="section-header"><h2>Debugging Workspace</h2></div>
+    <div id="debugList"><div class="empty-state-inline">No debugging history yet.</div></div>
+  </section>
+
+  <!-- DOCUMENTATION -->
+  <section class="section" id="sec-documentation">
+    <div class="section-header"><h2>Documentation</h2></div>
+    <div class="tab-bar" id="docTabs">
+      <button class="tab active" data-target="tab-readme">README</button>
+      <button class="tab" data-target="tab-apidoc">API Docs</button>
+      <button class="tab" data-target="tab-archdoc">Architecture</button>
+      <button class="tab" data-target="tab-install">Installation</button>
+    </div>
+    <div class="card">
+      <div id="tab-readme"  class="tab-content active"><div id="readmeEl"  class="markdown-content">Documentation appears after project completes…</div></div>
+      <div id="tab-apidoc"  class="tab-content"><div id="apidocEl"  class="markdown-content"></div></div>
+      <div id="tab-archdoc" class="tab-content"><div id="archdocEl" class="markdown-content"></div></div>
+      <div id="tab-install" class="tab-content"><div id="installEl" class="markdown-content"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>📦 Export Project</h3>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:12px">Download all source code, tests and documentation as a ZIP archive (no API keys included).</p>
+      <button class="btn btn-primary" id="exportBtn">⬇️ Download ZIP</button>
+    </div>
+  </section>
+</main>
+
+<!-- Project Assistant Chat Drawer -->
+<aside id="chatDrawer" class="chat-drawer">
+  <div class="chat-drawer-header">
+    <span>💬 Project Assistant</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn btn-secondary btn-sm" id="clearChatBtn" title="Clear chat history">Clear</button>
+      <button class="btn-icon-sm" id="closeChatBtn" title="Close assistant">×</button>
+    </div>
+  </div>
+  <div class="chat-chips" id="chatChips">
+    <button class="chat-chip" data-cmd="/errors">🔍 Check Errors</button>
+    <button class="chat-chip" data-cmd="/retest">🔄 Re-run Tests</button>
+    <button class="chat-chip" data-cmd="/fix">🛠️ Fix &amp; Retest</button>
+    <button class="chat-chip" data-cmd="/run">▶️ Run App</button>
+    <button class="chat-chip" data-cmd="/files">📁 Files</button>
+    <button class="chat-chip" data-cmd="/help">❓ Help</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="empty-state-inline">Select a project and type a command (e.g. <code>/errors</code>, <code>/retest</code>, <code>/fix</code>, <code>/run</code>) or ask for code changes.</div>
+  </div>
+  <div class="chat-input-bar">
+    <textarea id="chatInput" class="form-input" rows="2" placeholder="Ask for changes or run commands (/errors, /retest, /fix, /run)…"></textarea>
+    <button class="btn btn-primary btn-sm" id="chatSendBtn">Send</button>
+  </div>
+</aside>
+
+<!-- Workflow panel -->
+<div id="wfPanel" style="display:none" class="workflow-panel">
+  <div class="workflow-panel-header">
+    <span>🤖 SDLC Workflow</span>
+    <button class="btn-icon-sm" id="closeWfBtn">×</button>
+  </div>
+  <div class="workflow-steps">
+    <div class="workflow-step"><div class="ws-icon">📋</div><div class="ws-label">Requirements</div><div class="ws-status" id="wss-requirements">waiting</div></div>
+    <div class="workflow-arrow">↓</div>
+    <div class="workflow-step"><div class="ws-icon">🏗️</div><div class="ws-label">Design</div><div class="ws-status" id="wss-design">waiting</div></div>
+    <div class="workflow-arrow">↓</div>
+    <div class="workflow-step"><div class="ws-icon">💻</div><div class="ws-label">Development</div><div class="ws-status" id="wss-development">waiting</div></div>
+    <div class="workflow-arrow">↓</div>
+    <div class="workflow-step"><div class="ws-icon">🧪</div><div class="ws-label">Testing</div><div class="ws-status" id="wss-testing">waiting</div></div>
+    <div class="workflow-arrow">↓</div>
+    <div class="workflow-step"><div class="ws-icon">📚</div><div class="ws-label">Docs</div><div class="ws-status" id="wss-documentation">waiting</div></div>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
