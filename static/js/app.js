@@ -1039,23 +1039,38 @@ function initMermaid() {
 
 function renderMermaidIn(containerId, definition, force) {
   if (!definition) return;
+  definition = String(definition)
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n");
   var el = document.getElementById(containerId);
   if (!el) return;
   if (!force && DS.renderedMermaid[containerId] === definition) return;
   DS.renderedMermaid[containerId] = definition;
   el.innerHTML = "<div class='mermaid'>" + esc(definition) + "</div>";
-  if (typeof mermaid !== "undefined") {
-    try {
-      var res = mermaid.run({ nodes: el.querySelectorAll(".mermaid") });
-      if (res && typeof res.catch === "function") {
-        res.catch(function () {
-          el.innerHTML = "<pre style='color:#8b949e;font-size:12px;white-space:pre-wrap'>" + esc(definition) + "</pre>";
-        });
-      }
-    } catch (e) {
-      el.innerHTML = "<pre style='color:#8b949e;font-size:12px;white-space:pre-wrap'>" + esc(definition) + "</pre>";
-    }
+  if (typeof mermaid === "undefined") {
+    showMermaidError(el, definition, "Diagram renderer unavailable. Check your connection and reload.");
+    return;
   }
+  try {
+    var res = mermaid.run({ nodes: el.querySelectorAll(".mermaid") });
+    if (res && typeof res.catch === "function") {
+      res.catch(function (error) {
+        console.error("Mermaid diagram rendering failed:", error);
+        showMermaidError(el, definition, "Diagram could not be rendered. Check its Mermaid syntax.");
+      });
+    }
+  } catch (error) {
+    console.error("Mermaid diagram rendering failed:", error);
+    showMermaidError(el, definition, "Diagram could not be rendered. Check its Mermaid syntax.");
+  }
+}
+
+function showMermaidError(container, definition, message) {
+  container.innerHTML =
+    "<div class='empty-state-inline'>" + esc(message) +
+    "<details><summary>View diagram source</summary>" +
+    "<pre style='color:#8b949e;font-size:12px;white-space:pre-wrap'>" +
+    esc(definition) + "</pre></details></div>";
 }
 
 function rerenderVisibleMermaid(panel) {

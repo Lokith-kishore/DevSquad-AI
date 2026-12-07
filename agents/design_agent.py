@@ -99,6 +99,18 @@ Design a complete software architecture for this project.
             if design.get("parse_error"):
                 design = self._fallback_design(project, requirements)
 
+            for key in (
+                "architecture_diagram_mermaid",
+                "database_diagram_mermaid",
+                "sequence_diagram_mermaid",
+            ):
+                if isinstance(design.get(key), str):
+                    design[key] = (
+                        design[key]
+                        .replace("\\r\\n", "\n")
+                        .replace("\\n", "\n")
+                    )
+
             # Build design markdown
             design_md = self._generate_design_markdown(design)
 
